@@ -1,0 +1,33 @@
+# Data Quality Rules - Stage 2 Configuration
+
+null_constraints:
+  transactions:
+    - column: transaction_id
+      action: REJECT
+      dq_code: NULL_REQUIRED
+    - column: account_id
+      action: QUARANTINE
+      dq_code: NULL_REQUIRED
+  accounts:
+    - column: account_id
+      action: REJECT
+      dq_code: NULL_REQUIRED
+
+currency_rules:
+  valid_values: ["ZAR", "R", "rands", "710", "zar"]
+  target_value: "ZAR"
+  dq_code: CURRENCY_VARIANT
+
+date_formats:
+  patterns: ["yyyy-MM-dd", "dd/MM/yyyy", "yyyyMMdd"]
+  dq_code: DATE_FORMAT
+
+referential_integrity:
+  transactions_account_id:
+    references: accounts.account_id
+    dq_code: ORPHANED_ACCOUNT
+
+duplicate_handling:
+  key_columns: ["transaction_id"]
+  keep: first
+  dq_code: DUPLICATE_DEDUPED

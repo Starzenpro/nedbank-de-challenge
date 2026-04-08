@@ -1,0 +1,31 @@
+# Nedbank DE Challenge Pipeline Configuration
+# All paths are absolute inside Docker container
+
+input:
+  accounts_path: /data/input/accounts.csv
+  transactions_path: /data/input/transactions.jsonl
+  customers_path: /data/input/customers.csv
+
+output:
+  bronze_path: /data/output/bronze
+  silver_path: /data/output/silver
+  gold_path: /data/output/gold
+  dq_report_path: /data/output/dq_report.json
+
+spark:
+  master: local[2]
+  app_name: nedbank_de_pipeline
+  executor_memory: 1g
+  driver_memory: 512m
+  default_parallelism: 2
+  shuffle_partitions: 4
+
+silver:
+  deduplication_keys:
+    accounts: ["account_id"]
+    transactions: ["transaction_id"]
+    customers: ["customer_id"]
+  date_columns:
+    accounts: ["open_date", "last_activity_date"]
+    transactions: ["transaction_date"]
+    customers: ["dob"]

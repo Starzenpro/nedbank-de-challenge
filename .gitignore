@@ -1,0 +1,14 @@
+# Test data and output
+test-data/
+real-data/
+*.parquet
+*.delta
+_delta_log/
+/output/
+/data/
+*.log
+__pycache__/
+*.pyc
+.DS_Store
+*.swp
+*.swo
