@@ -23,18 +23,21 @@ def timing_decorator(func):
 
 def get_spark_session():
     """Create SparkSession with Delta Lake support."""
-    from delta import configure_spark_with_delta_pip
+    local = os.getenv("NEDBANK_DEMO_DIR")
     
     builder = SparkSession.builder \
         .appName("NedbankDEPipeline") \
         .master("local[2]") \
-        .config("spark.sql.extensions", "io.delta.sql.DeltaSparkSessionExtension") \
-        .config("spark.sql.catalog.spark_catalog", "org.apache.spark.sql.delta.catalog.DeltaCatalog") \
         .config("spark.sql.adaptive.enabled", "true") \
         .config("spark.sql.adaptive.coalescePartitions.enabled", "true") \
         .config("spark.ui.enabled", "false")
     
-    # Configure with Delta Spark
+    if local:
+        return builder.config("spark.sql.shuffle.partitions", "2").getOrCreate()
+    from delta import configure_spark_with_delta_pip
+    builder = builder.config("spark.sql.extensions", "io.delta.sql.DeltaSparkSessionExtension").config(
+        "spark.sql.catalog.spark_catalog", "org.apache.spark.sql.delta.catalog.DeltaCatalog")
+
     spark = configure_spark_with_delta_pip(builder).getOrCreate()
     return spark
 
@@ -57,16 +60,21 @@ def load_config():
     for path in config_paths:
         if os.path.exists(path):
             with open(path, 'r') as f:
-                return yaml.safe_load(f)
+                config = yaml.safe_load(f)
+                if root := os.getenv("NEDBANK_DEMO_DIR"):
+                    for section in ("input", "output"):
+                        for key, value in config[section].items():
+                            config[section][key] = os.path.join(root, section, os.path.basename(value))
+                return config
     raise FileNotFoundError("Pipeline configuration not found")
 
 def write_delta(df, path, mode="overwrite"):
-    df.write.format("delta").mode(mode).save(path)
+    df.write.format("parquet" if os.getenv("NEDBANK_DEMO_DIR") else "delta").mode(mode).save(path)
     get_logger().info(f"Written to {path}")
 
 def read_delta(spark, path):
     if os.path.exists(path):
-        return spark.read.format("delta").load(path)
+        return spark.read.format("parquet" if os.getenv("NEDBANK_DEMO_DIR") else "delta").load(path)
     return None
 
 def deduplicate(df, keys):
@@ -78,6 +86,5 @@ def deduplicate(df, keys):
              .drop("rn")
 
 def surrogate_key(df, natural_key, key_name="sk"):
-    from pyspark.sql.functions import sha2, coalesce, lit
-    return df.withColumn(key_name, 
-                        sha2(coalesce(df[natural_key], lit("")), 256).cast("bigint"))
+    from pyspark.sql.functions import xxhash64, when, col
+    return df.withColumn(key_name, when(col(natural_key).isNotNull(), xxhash64(col(natural_key))))

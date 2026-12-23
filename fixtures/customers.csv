@@ -1,0 +1,3 @@
+customer_id,gender,province,income_band,segment,risk_score,kyc_status,dob
+cust_001,F,Gauteng,B,Personal,15,Verified,1990-08-01
+cust_002,M,Limpopo,A,Personal,30,Verified,1985-12-03

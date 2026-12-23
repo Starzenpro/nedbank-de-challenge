@@ -81,7 +81,7 @@ def run_provisioning():
         fact = fact.withColumn("transaction_timestamp", col("transaction_date").cast("timestamp"))
     
     # Select columns - handle missing columns with lit(None)
-    from pyspark.sql.functions import lit
+
     
     # List of expected columns and their fallbacks
     column_mappings = [
@@ -107,7 +107,7 @@ def run_provisioning():
         if source_col in fact.columns:
             select_exprs.append(col(source_col))
         else:
-            select_exprs.append(lit(None).alias(col_name))
+            select_exprs.append(lit(None).cast("string").alias(col_name))
             logger.warning(f"Column '{source_col}' not found, using NULL")
     
     fact = fact.select(*select_exprs)
@@ -139,7 +139,7 @@ def run_provisioning():
         with open(report_path, 'r') as f:
             report = json.load(f)
         report["gold_layer_record_counts"] = gold_counts
-        report["execution_duration_seconds"] = 0  # Will be updated later
+        report["stage"] = "3"
         with open(report_path, 'w') as f:
             json.dump(report, f, indent=2)
         logger.info(f"Updated DQ report at {report_path}")

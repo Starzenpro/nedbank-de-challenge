@@ -1,13 +1,10 @@
-FROM nedbank-de-challenge/base:1.0
-
+FROM python:3.12-slim-bookworm
+RUN apt-get update && apt-get install -y --no-install-recommends openjdk-17-jre-headless && rm -rf /var/lib/apt/lists/*
 WORKDIR /app
-
-# Copy your pipeline code
-COPY pipeline/ ./pipeline/
-COPY config/ ./config/
-
-# Set Python path (no $ sign here - we're setting the variable, not using it)
-ENV PYTHONPATH="/app"
-
-# Run the pipeline
-CMD ["python", "-m", "pipeline.run_all"]
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+COPY pipeline/ pipeline/
+COPY config/ config/
+COPY fixtures/ fixtures/
+COPY demo.py report.py ./
+CMD ["python", "demo.py"]

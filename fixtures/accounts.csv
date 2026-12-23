@@ -1,0 +1,3 @@
+account_id,customer_ref,account_type,account_status,open_date,product_tier,digital_channel,credit_limit,current_balance,last_activity_date
+acc_001,cust_001,SAVINGS,ACTIVE,2024-01-15,BASIC,APP,,5000.00,2024-12-01
+acc_002,cust_002,TRANSACTIONAL,ACTIVE,2024-02-20,STANDARD,APP,,2500.00,2024-12-02

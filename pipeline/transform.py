@@ -52,7 +52,7 @@ def apply_dq_flags(transactions_df, accounts_df):
     
     # Date format check
     if "transaction_date" in df.columns:
-        original_date = col("transaction_date")
+        df = df.withColumn("_original_date", col("transaction_date"))
         # Try multiple date formats
         date_formats = ["yyyy-MM-dd", "dd/MM/yyyy", "yyyyMMdd"]
         parsed_date = None
@@ -64,10 +64,10 @@ def apply_dq_flags(transactions_df, accounts_df):
         
         df = df.withColumn("transaction_date", parsed_date)
         df = df.withColumn("dq_flag",
-            when(original_date.isNotNull() & col("transaction_date").isNull(), lit("DATE_FORMAT"))
+            when(col("_original_date").isNotNull() & col("transaction_date").isNull(), lit("DATE_FORMAT"))
             .otherwise(col("dq_flag")))
     
-    return df
+    return df.drop("_original_date")
 
 @timing_decorator
 def run_transformation():

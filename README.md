@@ -1,35 +1,32 @@
-# Nedbank DE Challenge Submission
+# Banking data quality with Apache Spark
 
-## Medallion Pipeline Implementation
+Trace synthetic transactions through three Spark stages. The pipeline preserves raw inputs, removes duplicates, flags quality problems and joins accounts and customers into a dimensional model.
 
-- **Bronze**: Raw ingestion with audit columns
-- **Silver**: Deduplication, DQ flagging, data standardisation
-- **Gold**: Dimensional model with surrogate keys
+![Quality report with five source rows, four transactions and two flagged records](docs/demo.jpg)
 
-## Build & Run
+## Run the demo
+
+Install Java 17 and confirm `java -version` works. The demo uses local Parquet storage and two Spark worker threads. Run these commands from the repository root in a Bash terminal with Python 3.12.
 
 ```bash
-docker build -t nedbank-submission .
-docker run --rm --memory=2g --cpus=2 -v /path/to/data:/data nedbank-submission
-# List all files
-ls -la
-echo "---"
-ls -la pipeline/
-echo "---"
-ls -la config/
+python -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+python demo.py
+```
 
-# Count lines of code (optional)
-find . -name "*.py" -exec wc -l {} \; | awk '{sum+=$1} END {print "Total Python lines:", sum}'
-# Create test data directory
-mkdir -p ~/test-data/input
-mkdir -p ~/test-data/config
-mkdir -p ~/test-data/output
+Open **demo-report.html** in your browser. The same aggregate results are available in **demo-report.json**. Each run uses temporary storage and replaces these two local reports.
 
-# Copy config to test directory
-cp config/*.yaml ~/test-data/config/
+## Follow the records
 
-# Create minimal test CSV for accounts
-cat > ~/test-data/input/accounts.csv << 'EOF'
-account_id,customer_ref,account_type,account_status,open_date,product_tier,digital_channel,credit_limit,current_balance,last_activity_date
-acc_001,cust_001,SAVINGS,ACTIVE,2024-01-15,BASIC,APP,,5000.00,2024-12-01
-acc_002,cust_002,TRANSACTIONAL,ACTIVE,2024-02-20,STANDARD,APP,,2500.00,2024-12-02
+| Stage | Transformation | Expected demo result |
+| --- | --- | --- |
+| [Bronze](pipeline/ingest.py) | Read CSV and JSON Lines and add source and ingestion metadata. | 2 customers, 2 accounts, 5 transactions |
+| [Silver](pipeline/transform.py) | Deduplicate IDs, standardize currency and parse dates. | 4 transactions including one invalid date and one unknown account |
+| [Gold](pipeline/provision.py) | Join customer and account keys and build a transaction fact table. | 2 dimensions and 4 facts, including both flagged rows |
+
+The report expresses each issue as a share of the five original transaction rows. The [demo](demo.py) checks unique transaction keys, linked dimensions, timestamps and both expected flags. The fixture is fictional and independent of any bank’s systems.
+
+## Storage modes
+
+The default demo runs the same transformations with Parquet so that no external Delta JAR download is needed. For the separate Delta Lake path, provide the three input files matching [the fixtures](fixtures/) at the locations in [the configuration](config/pipeline_config.yaml). Run `python -m pipeline.run_all` with `NEDBANK_DEMO_DIR` unset. This path needs compatible Delta dependencies, Maven access and dedicated writable output directories. Stage writes use overwrite mode. Only use disposable data.
