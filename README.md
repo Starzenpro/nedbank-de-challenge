@@ -1,10 +1,14 @@
 # Banking data quality with Apache Spark
 
+**[Try the live demo ↗](https://starzenpro.github.io/Starzenpro/#banking)** · No sign-in or installation required.
+
+Repair an orphaned account and an invalid date, then rerun the quality checks. The browser edition runs in JavaScript with sample data. Follow the local instructions below for the full application.
+
 Trace synthetic transactions through three Spark stages. The pipeline preserves raw inputs, removes duplicates, flags quality problems and joins accounts and customers into a dimensional model.
 
 ![Quality report with five source rows, four transactions and two flagged records](docs/demo.jpg)
 
-## Run the demo
+## Run locally
 
 Install Java 17 and confirm `java -version` works. The demo uses local Parquet storage and two Spark worker threads. Run these commands from the repository root in a Bash terminal with Python 3.12.
 
