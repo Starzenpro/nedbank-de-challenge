@@ -1,8 +1,8 @@
 # Banking data quality with Apache Spark
 
-**[Try the live demo ↗](https://starzenpro.github.io/Starzenpro/#banking)** · No sign-in or installation required.
+**[Open the live Python app ↗](https://starzenpro-spark.streamlit.app/)** · [Instant browser version](https://starzenpro.github.io/Starzenpro/#banking)
 
-Repair an orphaned account and an invalid date, then rerun the quality checks. The browser edition runs in JavaScript with sample data. Follow the local instructions below for the full application.
+Run the Spark pipeline, repair two input errors and rerun the quality checks. The [server app](cloud/streamlit_app.py) runs on Streamlit Community Cloud. If it is asleep, select the wake-up option and allow time for startup. Use sample data only. Temporary state can reset.
 
 Trace synthetic transactions through three Spark stages. The pipeline preserves raw inputs, removes duplicates, flags quality problems and joins accounts and customers into a dimensional model.
 
